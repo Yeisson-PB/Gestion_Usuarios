@@ -1,0 +1,103 @@
+from datetime import timedelta
+from typing import Any
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.session import get_db
+from app.services.auth_service import auth_service
+from app.repositories.user_repository import user_repo
+from app.domain.schemas.user import Token, UserCreate, UserResponse
+from app.api.deps import get_current_user
+from app.domain.models.user import User
+from app.core.security import ALGORITHM
+from jose import JWTError, jwt
+from pydantic import ValidationError
+from app.core.config import settings
+from app.domain.schemas.user import TokenPayload, TokenRefreshRequest
+
+router = APIRouter()
+
+@router.post("/login", response_model=Token)
+async def login(
+    db: AsyncSession = Depends(get_db),
+    form_data: OAuth2PasswordRequestForm = Depends()
+    ) -> Any:
+    """
+    Endpoint de login compatible con OAuth2.
+    El username en form_data será nuestro email.
+    """
+    user = await auth_service.authenticate_user(
+        db, email=form_data.username, password=form_data.password
+    )
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Correo electrónico o contraseña incorrectos",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    elif not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Usuario inactivo",
+        )
+    return auth_service.create_access_token(user)
+
+@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+async def register(
+    user_in: UserCreate,
+    db: AsyncSession = Depends(get_db)
+    ) -> Any:
+    """
+    Endpoint para registrar un nuevo usuario.
+    """
+    existing_user = await user_repo.get_by_email(db, email=user_in.email)
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El correo electrónico ya está registrado",
+        )
+    return await user_repo.create(db, user_in=user_in)
+
+@router.get("/me", response_model=UserResponse)
+async def read_users_me(
+    current_user: User = Depends(get_current_user)
+    ) -> Any:
+    """
+    Endpoint para obtener los datos del usuario autenticado.
+    """
+    return current_user
+
+@router.post("/refresh", response_model=Token)
+async def refresh_token(body: TokenRefreshRequest, db: AsyncSession = Depends(get_db)) -> Any:
+    """
+    Endpoint para refrescar el token de acceso usando un refresh token.
+    """
+    try:
+        payload = jwt.decode(body.refresh_token, settings.SECRET_KEY, algorithms=[ALGORITHM])
+        token_data = TokenPayload(**payload)
+        
+    except (JWTError, ValidationError):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Token de refresh inválido",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if token_data.type != "refresh":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Token de refresh inválido",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user = await user_repo.get_by_id(db, user_id=token_data.sub)
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Usuario no encontrado o inactivo",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    # Generamos el nuevo token de acceso
+    return auth_service.create_access_token(user)

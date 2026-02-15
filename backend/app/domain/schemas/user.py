@@ -1,0 +1,34 @@
+from uuid import UUID
+from typing import Optional
+from pydantic import BaseModel, EmailStr, ConfigDict
+
+# Esquema para crear un nuevo usuario
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    full_name: Optional[str] = None
+
+# Esquema para mostrar un usuario
+class UserResponse(BaseModel):
+    id: UUID
+    email: EmailStr
+    full_name: Optional[str]
+    is_active: bool
+    is_verified: bool
+
+    model_config = ConfigDict(from_attributes=True)
+
+# Esquema para el token de respuesta
+class Token(BaseModel):
+    access_token: str
+    refresh_token: str  
+    token_type: str = "bearer"
+
+# Contenido del payload del token
+class TokenPayload(BaseModel):
+    sub: Optional[str] = None
+    type: Optional[str] = None    
+
+# Esquema para la solicitud de actualización del token
+class TokenRefreshRequest(BaseModel):
+    refresh_token: str      
