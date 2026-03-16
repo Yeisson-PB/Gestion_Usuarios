@@ -38,3 +38,10 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 # Hashear la contraseña plana con argon2
 def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
+
+# Genera JWT Token de verificación de cuenta
+def create_verification_token(email: str) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(minutes=30)  # Token de verificación válido por 30 minutos
+    to_encode = {"exp": expire, "sub": email, "type": "verification"}
+    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt

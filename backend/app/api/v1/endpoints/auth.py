@@ -1,16 +1,17 @@
 from datetime import timedelta
 from typing import Any
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
 from app.services.auth_service import auth_service
+from app.services.email_service import email_service
 from app.repositories.user_repository import user_repo
 from app.domain.schemas.user import Token, UserCreate, UserResponse
 from app.api.deps import get_current_user, allow_admin
 from app.domain.models.user import User
-from app.core.security import ALGORITHM
+from app.core.security import ALGORITHM, create_verification_token
 from jose import JWTError, jwt
 from pydantic import ValidationError
 from app.core.config import settings
@@ -46,6 +47,7 @@ async def login(
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def register(
     user_in: UserCreate,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db)
     ) -> Any:
     """
@@ -57,7 +59,14 @@ async def register(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="El correo electrónico ya está registrado",
         )
-    return await user_repo.create(db, user_in=user_in)
+
+    new_user = await user_repo.create(db, user_in=user_in)
+
+    # Enviar email de verificación en segundo plano
+    token = create_verification_token(new_user.email)
+    background_tasks.add_task(email_service.send_verification_email, new_user.email, token)
+
+    return new_user
 
 @router.get("/me", response_model=UserResponse)
 async def read_users_me(
@@ -107,3 +116,39 @@ async def test_admin_access(
     current_user: User = Depends(allow_admin) # <--- Aquí usamos nuestra nueva dependencia
 ):
     return {"message": f"Bienvenido superusuario {current_user.full_name}"}
+
+@router.post("/verify-email")
+async def verify_email(token: str, db: AsyncSession = Depends(get_db)):
+    """
+    Endpoint para verificar el correo electrónico del usuario usando un token de verificación.
+    """
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
+        email: str = payload.get("sub")
+        if payload.get("type") != "verification":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Token de verificación inválido",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+    except (JWTError, ValidationError):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Token de verificación inválido",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+        
+    user = await user_repo.get_by_email(db, email=email)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Usuario no encontrado",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user.is_verified = True
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+
+    return {"message": "Correo electrónico verificado exitosamente"}
