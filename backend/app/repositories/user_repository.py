@@ -1,6 +1,7 @@
 from typing import Optional
 from uuid import UUID
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.domain.models.user import User
 from app.domain.schemas.user import UserCreate
@@ -15,7 +16,9 @@ class UserRepository:
 
     # Buscar usuario por ID
     async def get_by_id(self, db: AsyncSession, user_id: UUID) -> Optional[User]:
-        result = await db.execute(select(User).where(User.id == user_id))
+        result = await db.execute(
+            select(User).options(selectinload(User.role)).where(User.id == user_id)
+        )
         return result.scalars().first()
 
     # Crear nuevo usuario con hash de contraseña

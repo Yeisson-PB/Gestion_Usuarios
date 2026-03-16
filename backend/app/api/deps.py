@@ -1,4 +1,4 @@
-from typing import Generator
+from typing import Generator, List
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt, JWTError
@@ -36,3 +36,20 @@ async def get_current_user(
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Usuario inactivo")
     return user
+
+class RoleChecker:
+    def __init__(self, allowed_roles: List[str]):
+        self.allowed_roles = allowed_roles
+
+    def __call__(self, current_user: User = Depends(get_current_user)):
+        # Verificamos si el usuario tiene rol y si ese rol está en la lista permitida
+        if not current_user.role or current_user.role.name not in self.allowed_roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="No tienes permisos suficientes para realizar esta acción"
+            )
+        return current_user
+
+# Instancias útiles para usar en los endpoints
+allow_admin = RoleChecker(["admin"])
+allow_any_authenticated = RoleChecker(["admin", "user"])

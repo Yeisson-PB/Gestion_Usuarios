@@ -8,7 +8,7 @@ from app.db.session import get_db
 from app.services.auth_service import auth_service
 from app.repositories.user_repository import user_repo
 from app.domain.schemas.user import Token, UserCreate, UserResponse
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, allow_admin
 from app.domain.models.user import User
 from app.core.security import ALGORITHM
 from jose import JWTError, jwt
@@ -101,3 +101,9 @@ async def refresh_token(body: TokenRefreshRequest, db: AsyncSession = Depends(ge
 
     # Generamos el nuevo token de acceso
     return auth_service.create_access_token(user)
+
+@router.get("/admin-only")
+async def test_admin_access(
+    current_user: User = Depends(allow_admin) # <--- Aquí usamos nuestra nueva dependencia
+):
+    return {"message": f"Bienvenido superusuario {current_user.full_name}"}
