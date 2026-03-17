@@ -45,3 +45,10 @@ def create_verification_token(email: str) -> str:
     to_encode = {"exp": expire, "sub": email, "type": "verification"}
     encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
+
+# Genera JWT Token para restablecer contraseña
+def create_reset_password_token(email: str) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(minutes=30)  # Token de restablecimiento válido por 30 minutos
+    to_encode = {"exp": expire, "sub": email, "type": "reset"}
+    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt

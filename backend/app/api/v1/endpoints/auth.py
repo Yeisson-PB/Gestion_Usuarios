@@ -8,17 +8,17 @@ from app.db.session import get_db
 from app.services.auth_service import auth_service
 from app.services.email_service import email_service
 from app.repositories.user_repository import user_repo
-from app.domain.schemas.user import Token, UserCreate, UserResponse
+from app.domain.schemas.user import Token, UserCreate, UserResponse, TokenPayload, TokenRefreshRequest, ForgotPasswordRequest, ResetPasswordRequest
 from app.api.deps import get_current_user, allow_admin
 from app.domain.models.user import User
-from app.core.security import ALGORITHM, create_verification_token
+from app.core.security import ALGORITHM, create_verification_token, create_reset_password_token, get_password_hash
 from jose import JWTError, jwt
 from pydantic import ValidationError
 from app.core.config import settings
-from app.domain.schemas.user import TokenPayload, TokenRefreshRequest
 
 router = APIRouter()
 
+# Endpoints relacionados con autenticación y gestión de usuarios
 @router.post("/login", response_model=Token)
 async def login(
     db: AsyncSession = Depends(get_db),
@@ -44,6 +44,7 @@ async def login(
         )
     return auth_service.create_access_token(user)
 
+# Endpoint para registrar un nuevo usuario
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def register(
     user_in: UserCreate,
@@ -111,6 +112,7 @@ async def refresh_token(body: TokenRefreshRequest, db: AsyncSession = Depends(ge
     # Generamos el nuevo token de acceso
     return auth_service.create_access_token(user)
 
+# Endpoint de prueba para verificar que solo los superusuarios pueden acceder
 @router.get("/admin-only")
 async def test_admin_access(
     current_user: User = Depends(allow_admin) # <--- Aquí usamos nuestra nueva dependencia
@@ -152,3 +154,60 @@ async def verify_email(token: str, db: AsyncSession = Depends(get_db)):
     await db.refresh(user)
 
     return {"message": "Correo electrónico verificado exitosamente"}
+
+@router.post("/forgot-password")
+async def forgot_password(body: ForgotPasswordRequest, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)):
+    """
+    Endpoint para solicitar el restablecimiento de la contraseña.
+    """
+    user = await user_repo.get_by_email(db, email=body.email)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Usuario no encontrado",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    # Generar token de restablecimiento
+    token = create_reset_password_token(user.email)
+    background_tasks.add_task(email_service.send_reset_password_email, user.email, token)
+
+    return {"message": "Si el email está registrado, recibirás un correo de recuperación."}
+
+@router.post("/reset-password")
+async def reset_password(body: ResetPasswordRequest, db: AsyncSession = Depends(get_db)):
+    """
+    Endpoint para restablecer la contraseña usando un token de restablecimiento.
+    """
+    try:
+        payload = jwt.decode(body.token, settings.SECRET_KEY, algorithms=[ALGORITHM])
+        email: str = payload.get("sub")
+        if payload.get("type") != "reset":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Token de restablecimiento inválido",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+    except (JWTError, ValidationError):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Token de restablecimiento inválido",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user = await user_repo.get_by_email(db, email=email)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Usuario no encontrado",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    # Actualizar la contraseña del usuario
+    user.hashed_password = get_password_hash(body.new_password)
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+
+    return {"message": "Contraseña restablecida exitosamente"}
+

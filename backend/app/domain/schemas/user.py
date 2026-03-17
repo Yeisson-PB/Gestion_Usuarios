@@ -31,4 +31,13 @@ class TokenPayload(BaseModel):
 
 # Esquema para la solicitud de actualización del token
 class TokenRefreshRequest(BaseModel):
-    refresh_token: str      
+    refresh_token: str  
+
+# Esquema para la solicitud de olvido de contraseña
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+# Esquema para la solicitud de restablecimiento de contraseña
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str  
