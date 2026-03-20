@@ -15,6 +15,9 @@ from app.core.security import ALGORITHM, create_verification_token, create_reset
 from jose import JWTError, jwt
 from pydantic import ValidationError
 from app.core.config import settings
+from app.api.deps import reusable_oauth2
+from app.repositories.auth_repository import auth_repo
+from datetime import datetime, timezone
 
 router = APIRouter()
 
@@ -211,3 +214,29 @@ async def reset_password(body: ResetPasswordRequest, db: AsyncSession = Depends(
 
     return {"message": "Contraseña restablecida exitosamente"}
 
+@router.post("/logout")
+async def logout(token: str = Depends(reusable_oauth2), current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """
+    Endpoint para cerrar sesión. Agrega el token actual a la blacklist.
+    """
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
+        exp = payload.get("exp")
+    except (JWTError, ValidationError):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Token inválido",
+        )
+
+    if exp is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Token inválido: falta campo exp",
+        )
+
+    # Postgres timestamp without timezone no acepta datetime tz-aware en asyncpg.
+    # Guardamos como UTC naive para evitar errores de conversión.
+    expire_at = datetime.fromtimestamp(exp, tz=timezone.utc).replace(tzinfo=None)
+    await auth_repo.add_to_blacklist(db, token=token, expire_at=expire_at)
+
+    return {"message": "Sesión cerrada exitosamente"}

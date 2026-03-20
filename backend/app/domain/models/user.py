@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from sqlalchemy import String, Boolean, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -32,5 +33,12 @@ class Role(Base):
     description: Mapped[str] = mapped_column(String(255), nullable=True)
 
     #Relación inversa con Usuarios
-    users: Mapped[list["User"]] = relationship("User", back_populates="role")    
+    users: Mapped[list["User"]] = relationship("User", back_populates="role")
+
+class TokenBlacklist(Base):
+    __tablename__ = "token_blacklist"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
+    expire_at: Mapped[datetime] = mapped_column(nullable=False)  
     
