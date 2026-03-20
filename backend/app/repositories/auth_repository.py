@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.domain.models.user import TokenBlacklist
 from datetime import datetime
@@ -16,5 +16,9 @@ class AuthRepository:
         result = await db.execute(select(TokenBlacklist).where(TokenBlacklist.token == token))
         blacklisted_token = result.scalars().first()
         return blacklisted_token is not None
+
+    async def cleanup_expired_tokens(self, db: AsyncSession):
+        await db.execute(delete(TokenBlacklist).where(TokenBlacklist.expire_at < datetime.utcnow()))
+        await db.commit()
 
 auth_repo = AuthRepository()
