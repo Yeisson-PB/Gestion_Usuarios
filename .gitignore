@@ -7,6 +7,11 @@ venv/
 env/
 build/
 dist/
+gestion_usuarios.egg-info/
+
+# Logs
+logs/
+*.log
 
 # Variables de entorno
 .env

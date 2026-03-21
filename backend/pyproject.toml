@@ -19,6 +19,7 @@ dependencies = [
     "fastapi-mail",
     "python-multipart>=0.0.22",
     "apscheduler>=3.11.2",
+    "loguru>=0.7.3",
 ]
 
 [build-system]

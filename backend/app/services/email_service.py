@@ -1,9 +1,7 @@
 from pathlib import Path
-import logging
+from loguru import logger
 from fastapi_mail import ConnectionConfig, FastMail, MessageSchema, MessageType
 from app.core.config import settings
-
-logger = logging.getLogger(__name__)
 
 # Configuración de FastMail utilizando las variables de entorno
 conf = ConnectionConfig(

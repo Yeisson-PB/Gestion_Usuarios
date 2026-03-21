@@ -1,15 +1,17 @@
-import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from app.core.exceptions import AppException
+from app.core.logger import setup_logging
+from loguru import logger
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from app.repositories.auth_repository import auth_repo
 from app.db.session import SessionLocal
 from app.api.v1.api import api_router
 from app.core.config import settings
 
-# Configuración de logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+# Configuración de logging con loguru
+setup_logging()
 
 # Configurar el scheduler para limpiar tokens expirados cada hora
 async def cleanup_job():
@@ -21,6 +23,7 @@ async def cleanup_job():
         except Exception as e:
             logger.error(f"Error al limpiar tokens expirados: {e}")
 
+# Crear la aplicación FastAPI con el lifespan para manejar el scheduler
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Iniciar el scheduler
@@ -33,10 +36,28 @@ async def lifespan(app: FastAPI):
 
     # Detener el scheduler al finalizar la aplicación
     scheduler.shutdown()
-    logger.info("Scheduler detenido.")
+    logger.info("Scheduler detenido.") 
 
 # Crear la aplicación FastAPI con el lifespan para manejar el scheduler
 app = FastAPI(title=settings.PROJECT_NAME, lifespan=lifespan)
+
+# Manejo global de excepciones personalizadas
+@app.exception_handler(AppException)
+async def app_exception_handler(request: Request, exc: AppException):
+    logger.error(f"AppException: {exc.message} en {request.url}")
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"success": False, "message": exc.message},
+    )
+
+# Manejo global de excepciones no controladas
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Error crítico no controlado: {exc}", exc_info=(type(exc), exc, exc.__traceback__))
+    return JSONResponse(
+        status_code=500,
+        content={"success": False, "message": "Ocurrió un error interno. Por favor contáctese con el soporte."},
+    )
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 

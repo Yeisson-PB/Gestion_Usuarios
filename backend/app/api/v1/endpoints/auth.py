@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import AppException
 from app.db.session import get_db
 from app.services.auth_service import auth_service
 from app.services.email_service import email_service
@@ -18,6 +19,7 @@ from app.core.config import settings
 from app.api.deps import reusable_oauth2
 from app.repositories.auth_repository import auth_repo
 from datetime import datetime, timezone
+from loguru import logger
 
 router = APIRouter()
 
@@ -240,3 +242,15 @@ async def logout(token: str = Depends(reusable_oauth2), current_user: User = Dep
     await auth_repo.add_to_blacklist(db, token=token, expire_at=expire_at)
 
     return {"message": "Sesión cerrada exitosamente"}
+
+@router.get("/test-error")
+async def test_error():
+    """
+    Endpoint de prueba para generar un error controlado y verificar el manejo de excepciones.
+    """
+    logger.info("Provocando un error de prueba...")
+    try:
+        return 1 / 0
+    except ZeroDivisionError as exc:
+        logger.exception("Error de prueba de división por cero capturado")
+        raise AppException("Error de prueba de división por cero", status_code=500)
