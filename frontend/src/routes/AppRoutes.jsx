@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
 import App from '../App';
+import LoginPage from '../pages/LoginPage';
 
 // Un "Guard" para proteger rutas privadas
 const PrivateRoute = ({ children }) => {
@@ -28,7 +29,7 @@ export const AppRoutes = () => {
         {/* Rutas Públicas */}
         <Route path="/login" element={
           <PublicRoute>
-            <div className="text-white">Página de Login (Próximamente)</div>
+            <LoginPage />
           </PublicRoute>
         } />
         
