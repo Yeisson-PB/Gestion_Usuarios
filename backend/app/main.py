@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 from app.core.exceptions import AppException
 from app.core.logger import setup_logging
 from loguru import logger
@@ -40,6 +41,15 @@ async def lifespan(app: FastAPI):
 
 # Crear la aplicación FastAPI con el lifespan para manejar el scheduler
 app = FastAPI(title=settings.PROJECT_NAME, lifespan=lifespan)
+
+# Configurar CORS para permitir solicitudes desde el frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"], # Puerto por defecto de Vite
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Manejo global de excepciones personalizadas
 @app.exception_handler(AppException)
