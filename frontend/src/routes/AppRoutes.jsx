@@ -4,8 +4,8 @@ import App from "../App";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import VerifyEmailPage from "../pages/VerifyEmailPage";
-import MainLayout from '../layouts/MainLayout';
-import DashboardPage from '../pages/DashboardPage';
+import MainLayout from "../layouts/MainLayout";
+import DashboardPage from "../pages/DashboardPage";
 
 // Un "Guard" para proteger rutas privadas
 const PrivateRoute = ({ children }) => {
@@ -22,47 +22,49 @@ const PublicRoute = ({ children }) => {
 export const AppRoutes = () => {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Ruta Privada */}
-        <Route
-          path="/"
-          element={
-            <PrivateRoute>
-              <MainLayout>
-                <DashboardPage />
-              </MainLayout>
-            </PrivateRoute>
-          }
-        />
+      <App>
+        <Routes>
+          {/* Ruta Privada */}
+          <Route
+            path="/"
+            element={
+              <PrivateRoute>
+                <MainLayout>
+                  <DashboardPage />
+                </MainLayout>
+              </PrivateRoute>
+            }
+          />
 
-        {/* Rutas Públicas */}
-        <Route
-          path="/login"
-          element={
-            <PublicRoute>
-              <LoginPage />
-            </PublicRoute>
-          }
-        />
+          {/* Rutas Públicas */}
+          <Route
+            path="/login"
+            element={
+              <PublicRoute>
+                <LoginPage />
+              </PublicRoute>
+            }
+          />
 
-        <Route
-          path="/register"
-          element={
-            <PublicRoute>
-              <RegisterPage />
-            </PublicRoute>
-          }
-        />
+          <Route
+            path="/register"
+            element={
+              <PublicRoute>
+                <RegisterPage />
+              </PublicRoute>
+            }
+          />
 
-        <Route
-          path="/verify-email"
-          element={
-            <PublicRoute>
-              <VerifyEmailPage />
-            </PublicRoute>
-          }
-        />
-      </Routes>
+          <Route
+            path="/verify-email"
+            element={
+              <PublicRoute>
+                <VerifyEmailPage />
+              </PublicRoute>
+            }
+          />
+        </Routes>
+      </App>
     </BrowserRouter>
   );
 };
