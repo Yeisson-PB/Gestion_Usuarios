@@ -99,7 +99,7 @@ const LoginPage = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {isLoading ? <Loader2 className="animate-spin" size={20} /> : 'Iniciar Sesión'}
           </button>
@@ -107,7 +107,7 @@ const LoginPage = () => {
 
         <p className="text-center text-slate-400 mt-8 text-sm">
           ¿No tienes una cuenta?{' '}
-          <Link to="/register" className="text-blue-500 hover:underline">Regístrate aquí</Link>
+          <Link to="/register" className="text-blue-500 hover:underline cursor-pointer">Regístrate aquí</Link>
         </p>
       </div>
     </div>
