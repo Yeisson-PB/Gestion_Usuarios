@@ -1,8 +1,9 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useAuthStore } from '../store/useAuthStore';
-import App from '../App';
-import LoginPage from '../pages/LoginPage';
-import RegisterPage from '../pages/RegisterPage';
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useAuthStore } from "../store/useAuthStore";
+import App from "../App";
+import LoginPage from "../pages/LoginPage";
+import RegisterPage from "../pages/RegisterPage";
+import VerifyEmailPage from "../pages/VerifyEmailPage";
 
 // Un "Guard" para proteger rutas privadas
 const PrivateRoute = ({ children }) => {
@@ -21,24 +22,42 @@ export const AppRoutes = () => {
     <BrowserRouter>
       <Routes>
         {/* Ruta Privada */}
-        <Route path="/" element={
-          <PrivateRoute>
-            <App /> {/* Por ahora App será nuestro Dashboard */}
-          </PrivateRoute>
-        } />
+        <Route
+          path="/"
+          element={
+            <PrivateRoute>
+              <App /> {/* Por ahora App será nuestro Dashboard */}
+            </PrivateRoute>
+          }
+        />
 
         {/* Rutas Públicas */}
-        <Route path="/login" element={
-          <PublicRoute>
-            <LoginPage />
-          </PublicRoute>
-        } />
-        
-        <Route path="/register" element={
-          <PublicRoute>
-            <RegisterPage />
-          </PublicRoute>
-        } />
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <LoginPage />
+            </PublicRoute>
+          }
+        />
+
+        <Route
+          path="/register"
+          element={
+            <PublicRoute>
+              <RegisterPage />
+            </PublicRoute>
+          }
+        />
+
+        <Route
+          path="/verify-email"
+          element={
+            <PublicRoute>
+              <VerifyEmailPage />
+            </PublicRoute>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );
