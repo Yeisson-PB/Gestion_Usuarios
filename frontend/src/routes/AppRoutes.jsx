@@ -4,6 +4,8 @@ import App from "../App";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import VerifyEmailPage from "../pages/VerifyEmailPage";
+import MainLayout from '../layouts/MainLayout';
+import DashboardPage from '../pages/DashboardPage';
 
 // Un "Guard" para proteger rutas privadas
 const PrivateRoute = ({ children }) => {
@@ -26,7 +28,9 @@ export const AppRoutes = () => {
           path="/"
           element={
             <PrivateRoute>
-              <App /> {/* Por ahora App será nuestro Dashboard */}
+              <MainLayout>
+                <DashboardPage />
+              </MainLayout>
             </PrivateRoute>
           }
         />
