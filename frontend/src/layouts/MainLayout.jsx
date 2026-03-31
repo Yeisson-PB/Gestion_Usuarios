@@ -2,9 +2,13 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
 import { LayoutDashboard, User, LogOut, ShieldCheck, Mail } from 'lucide-react';
 import api from '../api/axios';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { useTheme } from '../providers/ThemeProvider';
+
 
 const MainLayout = ({ children }) => {
   const { user, logout } = useAuthStore();
+  const { theme } = useTheme();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -20,21 +24,33 @@ const MainLayout = ({ children }) => {
     }
   };
 
+  const baseClass = theme === 'dark'
+    ? 'min-h-screen flex bg-slate-950 text-slate-100'
+    : 'min-h-screen flex bg-white text-slate-900';
+
+  const asideClass = theme === 'dark'
+    ? 'w-64 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 border-r border-slate-800 flex flex-col shadow-inner shadow-slate-950/30'
+    : 'w-64 bg-slate-100 border-r border-slate-200 flex flex-col';
+
+  const buttonClass = theme === 'dark'
+    ? 'w-full flex items-center gap-3 px-4 py-3 text-slate-200 hover:bg-slate-800/80 hover:text-white rounded-2xl transition-all bg-slate-900/60'
+    : 'w-full flex items-center gap-3 px-4 py-3 text-slate-900 hover:bg-slate-200 hover:text-slate-900 rounded-2xl transition-all bg-slate-200';
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 flex">
+    <div className={baseClass}>
       {/* Sidebar */}
-      <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col">
+      <aside className={asideClass}>
         <div className="p-6">
-          <h1 className="text-xl font-bold text-white flex items-center gap-2">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <ShieldCheck className="text-blue-500" /> AuthPro
           </h1>
         </div>
 
         <nav className="flex-1 px-4 space-y-2">
-          <button className="w-full flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-all bg-slate-800/50">
+          <button className="w-full flex items-center gap-3 px-4 py-3 text-slate-900 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all bg-slate-200 dark:bg-slate-800/40">
             <LayoutDashboard size={20} /> Dashboard
           </button>
-          <button className="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition-all cursor-pointer">
+          <button className="w-full flex items-center gap-3 px-4 py-3 text-slate-900 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all cursor-pointer">
             <User size={20} /> Mi Perfil
           </button>
         </nav>
@@ -51,16 +67,25 @@ const MainLayout = ({ children }) => {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col">
-        <header className="h-16 bg-slate-900/50 border-b border-slate-800 flex items-center justify-between px-8 backdrop-blur-md">
-          <h2 className="text-sm font-medium text-slate-400">Panel de Control</h2>
+        <header className={theme === 'dark'
+          ? 'h-16 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between px-8 backdrop-blur-xl shadow-sm shadow-slate-950/30'
+          : 'h-16 bg-slate-100/75 border-b border-slate-200 flex items-center justify-between px-8 backdrop-blur-md'}>
+          <h2 className={theme === 'dark'
+            ? 'text-sm font-medium text-cyan-200'
+            : 'text-sm font-medium text-slate-600'}>Panel de Control</h2>
           <div className="flex items-center gap-4">
             <div className="text-right">
-              <p className="text-sm font-bold text-white leading-none">{user?.full_name}</p>
-              <p className="text-xs text-slate-500 mt-1">{user?.email}</p>
+              <p className={theme === 'dark'
+                ? 'text-sm font-bold text-white leading-none'
+                : 'text-sm font-bold text-slate-900 leading-none'}>{user?.full_name}</p>
+              <p className={theme === 'dark'
+                ? 'text-xs text-slate-400 mt-1'
+                : 'text-xs text-slate-500 mt-1'}>{user?.email}</p>
             </div>
-            <div className="w-10 h-10 rounded-full bg-linear-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white font-bold">
+            <div className="w-10 h-10 rounded-full bg-linear-to-tr from-cyan-400 via-blue-500 to-violet-500 shadow-lg shadow-cyan-500/20 flex items-center justify-center text-white font-bold">
               {user?.full_name?.charAt(0)}
             </div>
+            <ThemeToggle/>
           </div>
         </header>
 

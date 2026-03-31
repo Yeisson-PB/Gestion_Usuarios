@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+html, body {
+  min-height: 100%;
+}
+
+body {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+html.dark body,
+body.dark {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
