@@ -6,6 +6,7 @@ import RegisterPage from "../pages/RegisterPage";
 import VerifyEmailPage from "../pages/VerifyEmailPage";
 import MainLayout from "../layouts/MainLayout";
 import DashboardPage from "../pages/DashboardPage";
+import AdminPage from "../pages/AdminPage";
 
 // Un "Guard" para proteger rutas privadas
 const PrivateRoute = ({ children }) => {
@@ -17,6 +18,19 @@ const PrivateRoute = ({ children }) => {
 const PublicRoute = ({ children }) => {
   const { isAuthenticated } = useAuthStore();
   return !isAuthenticated ? children : <Navigate to="/" />;
+};
+
+// Un "Guard" exclusivo para Administradores
+const AdminRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuthStore();
+
+  // Si no está logueado, al login
+  if (!isAuthenticated) return <Navigate to="/login" />;
+
+  // Si está logueado pero NO es admin, al dashboard normal
+  if (!user?.is_superuser) return <Navigate to="/" />;
+
+  return children;
 };
 
 export const AppRoutes = () => {
@@ -61,6 +75,17 @@ export const AppRoutes = () => {
               <PublicRoute>
                 <VerifyEmailPage />
               </PublicRoute>
+            }
+          />
+
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <MainLayout>
+                  <AdminPage />
+                </MainLayout>
+              </AdminRoute>
             }
           />
         </Routes>
