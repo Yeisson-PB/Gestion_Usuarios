@@ -9,7 +9,7 @@ from app.db.session import get_db
 from app.services.auth_service import auth_service
 from app.services.email_service import email_service
 from app.repositories.user_repository import user_repo
-from app.domain.schemas.user import Token, UserCreate, UserResponse, TokenPayload, TokenRefreshRequest, ForgotPasswordRequest, ResetPasswordRequest
+from app.domain.schemas.user import Token, UserCreate, UserResponse, TokenPayload, TokenRefreshRequest, ForgotPasswordRequest, ResetPasswordRequest, ChangePasswordRequest
 from app.api.deps import get_current_user, allow_admin
 from app.domain.models.user import User
 from app.core.security import ALGORITHM, create_verification_token, create_reset_password_token, get_password_hash
@@ -242,6 +242,30 @@ async def logout(token: str = Depends(reusable_oauth2), current_user: User = Dep
     await auth_repo.add_to_blacklist(db, token=token, expire_at=expire_at)
 
     return {"message": "Sesión cerrada exitosamente"}
+
+@router.post("/change-password")
+async def change_password(
+    body: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+) -> Any:
+    """
+    Endpoint para cambiar la contraseña del usuario autenticado.
+    """
+    success = await auth_service.change_password(
+        db, 
+        current_user, 
+        body.current_password, 
+        body.new_password
+    )
+    
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="La contraseña actual es incorrecta",
+        )
+    
+    return {"message": "Contraseña cambiada exitosamente"}
 
 @router.get("/test-error")
 async def test_error():

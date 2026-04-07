@@ -5,6 +5,7 @@ from app.core.security import (
     verify_password,
     create_access_token as _create_access_token,
     create_refresh_token as _create_refresh_token,
+    get_password_hash,
 )
 from app.domain.models.user import User
 from app.domain.schemas.user import Token
@@ -30,6 +31,18 @@ class AuthService:
             refresh_token=_create_refresh_token(subject=user.id),
             token_type="bearer",
         )
+
+    async def change_password(self, db: AsyncSession, user: User, current_password: str, new_password: str) -> bool:
+        """
+        Cambia la contraseña del usuario.
+        Retorna True si fue exitoso, False en caso contrario.
+        """
+        if not verify_password(current_password, user.hashed_password):
+            return False
+        
+        user.hashed_password = get_password_hash(new_password)
+        await user_repo.update(db, db_obj=user)
+        return True
 
 
 auth_service = AuthService()

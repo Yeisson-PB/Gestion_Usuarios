@@ -1,5 +1,6 @@
 from uuid import UUID
 from typing import Optional
+from datetime import datetime
 from pydantic import BaseModel, EmailStr, ConfigDict
 
 # Esquema para crear un nuevo usuario
@@ -16,6 +17,8 @@ class UserResponse(BaseModel):
     is_active: bool
     is_verified: bool
     is_superuser: bool
+    created_at: datetime
+    updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -42,3 +45,8 @@ class ForgotPasswordRequest(BaseModel):
 class ResetPasswordRequest(BaseModel):
     token: str
     new_password: str  
+
+# Esquema para cambiar la contraseña
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str

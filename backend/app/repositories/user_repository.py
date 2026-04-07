@@ -37,4 +37,11 @@ class UserRepository:
         await db.refresh(db_obj)
         return db_obj
 
+    # Actualizar un usuario existente
+    async def update(self, db: AsyncSession, db_obj: User) -> User:
+        db.add(db_obj)
+        await db.commit()
+        await db.refresh(db_obj)
+        return db_obj
+
 user_repo = UserRepository()    
