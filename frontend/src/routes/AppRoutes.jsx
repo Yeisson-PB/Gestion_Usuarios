@@ -7,6 +7,7 @@ import VerifyEmailPage from "../pages/VerifyEmailPage";
 import MainLayout from "../layouts/MainLayout";
 import DashboardPage from "../pages/DashboardPage";
 import AdminPage from "../pages/AdminPage";
+import ProfilePage from "../pages/ProfilePage";
 
 // Un "Guard" para proteger rutas privadas
 const PrivateRoute = ({ children }) => {
@@ -45,6 +46,17 @@ export const AppRoutes = () => {
               <PrivateRoute>
                 <MainLayout>
                   <DashboardPage />
+                </MainLayout>
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/profile"
+            element={
+              <PrivateRoute>
+                <MainLayout>
+                  <ProfilePage />
                 </MainLayout>
               </PrivateRoute>
             }

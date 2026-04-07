@@ -26,13 +26,13 @@ const MainLayout = ({ children }) => {
 
   const baseClass =
     theme === "dark"
-      ? "min-h-screen flex bg-slate-950 text-slate-100"
-      : "min-h-screen flex bg-white text-slate-900";
+      ? "min-h-screen bg-slate-950 text-slate-100"
+      : "min-h-screen bg-white text-slate-900";
 
   const asideClass =
     theme === "dark"
-      ? "w-64 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 border-r border-slate-800 flex flex-col shadow-inner shadow-slate-950/30 text-white"
-      : "w-64 bg-slate-100 border-r border-slate-200 flex flex-col text-black";
+      ? "fixed left-0 top-0 h-screen w-64 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 border-r border-slate-800 flex flex-col shadow-inner shadow-slate-950/30 text-white z-50"
+      : "fixed left-0 top-0 h-screen w-64 bg-slate-100 border-r border-slate-200 flex flex-col text-black z-50";
 
   const buttonClass =
     theme === "dark"
@@ -67,9 +67,22 @@ const MainLayout = ({ children }) => {
           >
             <LayoutDashboard size={20} /> Dashboard
           </NavLink>
-          <button className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all bg-slate-200 dark:bg-slate-800 text-black dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-white cursor-pointer">
+          <NavLink
+            to="/profile"
+            className={({ isActive }) =>
+              `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all cursor-pointer ${
+                isActive
+                  ? theme === 'dark'
+                    ? 'bg-slate-700 text-white font-semibold'
+                    : 'bg-slate-300 text-black font-semibold'
+                  : theme === 'dark'
+                    ? 'text-white hover:bg-slate-700 hover:text-white'
+                    : 'text-black hover:bg-slate-300 hover:text-black'
+              }`
+            }
+          >
             <User size={20} /> Mi Perfil
-          </button>
+          </NavLink>
           {user?.is_superuser && (
             <NavLink
               to="/admin"
@@ -101,7 +114,7 @@ const MainLayout = ({ children }) => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col">
+      <main className="ml-64 w-[calc(100%-16rem)] h-screen flex flex-col overflow-hidden">
         <header
           className={
             theme === "dark"
@@ -146,7 +159,7 @@ const MainLayout = ({ children }) => {
           </div>
         </header>
 
-        <div className="p-8">{children}</div>
+        <div className="flex-1 overflow-y-auto p-8">{children}</div>
       </main>
     </div>
   );
