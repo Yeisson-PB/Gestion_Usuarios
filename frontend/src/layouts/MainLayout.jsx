@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 import { LayoutDashboard, User, LogOut, ShieldCheck, Mail } from "lucide-react";
 import api from "../api/axios";
@@ -31,8 +31,8 @@ const MainLayout = ({ children }) => {
 
   const asideClass =
     theme === "dark"
-      ? "w-64 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 border-r border-slate-800 flex flex-col shadow-inner shadow-slate-950/30"
-      : "w-64 bg-slate-100 border-r border-slate-200 flex flex-col";
+      ? "w-64 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 border-r border-slate-800 flex flex-col shadow-inner shadow-slate-950/30 text-white"
+      : "w-64 bg-slate-100 border-r border-slate-200 flex flex-col text-black";
 
   const buttonClass =
     theme === "dark"
@@ -50,19 +50,43 @@ const MainLayout = ({ children }) => {
         </div>
 
         <nav className="flex-1 px-4 space-y-2">
-          <button onClick={() => navigate('/')} className="w-full flex items-center gap-3 px-4 py-3 text-slate-900 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all bg-slate-200 dark:bg-slate-800/40 cursor-pointer">
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all cursor-pointer ${
+                isActive
+                  ? theme === 'dark'
+                    ? 'bg-slate-700 text-white font-semibold'
+                    : 'bg-slate-300 text-black font-semibold'
+                  : theme === 'dark'
+                    ? 'text-white hover:bg-slate-700 hover:text-white'
+                    : 'text-black hover:bg-slate-300 hover:text-black'
+              }`
+            }
+          >
             <LayoutDashboard size={20} /> Dashboard
-          </button>
-          <button className="w-full flex items-center gap-3 px-4 py-3 text-slate-900 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all cursor-pointer">
+          </NavLink>
+          <button className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all bg-slate-200 dark:bg-slate-800 text-black dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-white cursor-pointer">
             <User size={20} /> Mi Perfil
           </button>
           {user?.is_superuser && (
-            <button
-              onClick={() => navigate("/admin")}
-              className="w-full flex items-center gap-3 px-4 py-3 text-slate-900 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all cursor-pointer"
+            <NavLink
+              to="/admin"
+              className={({ isActive }) =>
+                `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all cursor-pointer ${
+                  isActive
+                    ? theme === 'dark'
+                      ? 'bg-slate-700 text-white font-semibold'
+                      : 'bg-slate-300 text-black font-semibold'
+                    : theme === 'dark'
+                      ? 'text-white hover:bg-slate-700 hover:text-white'
+                      : 'text-black hover:bg-slate-300 hover:text-black'
+                }`
+              }
             >
               <LayoutDashboard size={20} /> Panel Admin
-            </button>
+            </NavLink>
           )}
         </nav>
 
@@ -88,7 +112,7 @@ const MainLayout = ({ children }) => {
           <h2
             className={
               theme === "dark"
-                ? "text-sm font-medium text-cyan-200"
+                ? "text-sm font-medium text-white"
                 : "text-sm font-medium text-slate-600"
             }
           >

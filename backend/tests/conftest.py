@@ -39,8 +39,8 @@ async def db_session(db_engine) -> AsyncGenerator[AsyncSession, None]:
         # Insertar roles por defecto
         await session.execute(
             insert(Role).values([
-                {"id": 1, "name": "admin", "description": "Administrador del sistema"},
-                {"id": 2, "name": "user", "description": "Usuario normal"},
+                {"id": 1, "name": "user", "description": "Usuario normal"},
+                {"id": 2, "name": "admin", "description": "Administrador del sistema"},
             ])
         )
         await session.commit()
