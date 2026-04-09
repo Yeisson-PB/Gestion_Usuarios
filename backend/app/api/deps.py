@@ -52,13 +52,13 @@ class RoleChecker:
         self.allowed_roles = allowed_roles
 
     def __call__(self, current_user: User = Depends(get_current_user)):
-        # Verificamos si el usuario tiene rol y si ese rol está en la lista permitida
-        if not current_user.role or current_user.role.name not in self.allowed_roles:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="No tienes permisos suficientes para realizar esta acción"
-            )
-        return current_user
+        # Verificamos si el usuario es superuser o tiene un rol permitido
+        if current_user.is_superuser or (current_user.role and current_user.role.name in self.allowed_roles):
+            return current_user
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No tienes permisos suficientes para realizar esta acción"
+        )
 
 # Instancias útiles para usar en los endpoints
 allow_admin = RoleChecker(["admin"])

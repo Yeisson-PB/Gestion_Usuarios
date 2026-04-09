@@ -17,10 +17,17 @@ class UserResponse(BaseModel):
     is_active: bool
     is_verified: bool
     is_superuser: bool
+    role_id: Optional[int]
     created_at: datetime
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+# Esquema para la actualización de usuario por Admin
+class UserUpdateRequest(BaseModel):
+    is_active: Optional[bool] = None
+    is_superuser: Optional[bool] = None
+    role_id: Optional[int] = None
 
 # Esquema para el token de respuesta
 class Token(BaseModel):
