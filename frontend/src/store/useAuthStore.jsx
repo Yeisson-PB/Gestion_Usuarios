@@ -12,6 +12,8 @@ export const useAuthStore = create((set) => ({
     set({ user, isAuthenticated: true, isChecking: false });
   },
   
+  setUser: (user) => set({ user }),
+  
   logout: () => {
     localStorage.clear();
     set({ user: null, isAuthenticated: false, isChecking: false });

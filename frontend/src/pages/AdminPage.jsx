@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
-import { Shield, UserX, UserCheck, Loader2, Edit3 } from 'lucide-react';
+import { Shield, Loader2, Edit3 } from 'lucide-react';
 import { useTheme } from '../providers/ThemeProvider';
 
 const AdminPage = () => {
@@ -29,15 +29,6 @@ const AdminPage = () => {
   };
 
   useEffect(() => { fetchUsers(); }, []);
-
-  const handleToggleActive = async (userId) => {
-    try {
-      await api.patch(`/users/${userId}/toggle-active`);
-      fetchUsers(); // Recargamos la lista
-    } catch (err) {
-      alert("Error al cambiar estado");
-    }
-  };
 
   const startEditUser = (user) => {
     setEditingUserId(user.id);
@@ -119,11 +110,6 @@ const AdminPage = () => {
                       onClick={() => startEditUser(u)}
                       className={`p-2 rounded-lg transition-colors ${isDark ? 'text-slate-200 hover:bg-slate-800/70' : 'text-slate-700 hover:bg-slate-100'}`}>
                       <Edit3 size={20} />
-                    </button>
-                    <button
-                      onClick={() => handleToggleActive(u.id)}
-                      className={`p-2 rounded-lg transition-colors ${u.is_active ? 'text-red-500 hover:bg-red-500/10' : 'text-green-500 hover:bg-green-500/10'}`}>
-                      {u.is_active ? <UserX size={20} /> : <UserCheck size={20} />}
                     </button>
                   </div>
                 </td>

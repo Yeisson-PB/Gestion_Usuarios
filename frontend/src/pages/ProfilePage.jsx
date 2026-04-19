@@ -6,7 +6,7 @@ import api from '../api/axios';
 
 const ProfilePage = () => {
   const { theme } = useTheme();
-  const { user } = useAuthStore();
+  const { user, setUser } = useAuthStore();
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -17,6 +17,13 @@ const ProfilePage = () => {
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [isEditing, setIsEditing] = useState(false);
+  const [profileData, setProfileData] = useState({
+    full_name: user?.full_name || '',
+    email: user?.email || '',
+  });
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileMessage, setProfileMessage] = useState({ type: '', text: '' });
 
   const cardBase = theme === 'dark'
     ? 'bg-slate-950 border-slate-800 shadow-[0_30px_90px_rgba(15,23,42,0.4)]'
@@ -31,6 +38,62 @@ const ProfilePage = () => {
       ...passwordData,
       [e.target.name]: e.target.value,
     });
+  };
+
+  const handleProfileChange = (e) => {
+    setProfileData({
+      ...profileData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleEditProfile = () => {
+    setIsEditing(true);
+    setProfileData({
+      full_name: user?.full_name || '',
+      email: user?.email || '',
+    });
+    setProfileMessage({ type: '', text: '' });
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setProfileMessage({ type: '', text: '' });
+  };
+
+  const handleSaveProfile = async () => {
+    setProfileMessage({ type: '', text: '' });
+
+    // Validaciones
+    if (!profileData.full_name.trim()) {
+      setProfileMessage({ type: 'error', text: 'El nombre completo es requerido' });
+      return;
+    }
+
+    if (!profileData.email.trim()) {
+      setProfileMessage({ type: 'error', text: 'El correo electrónico es requerido' });
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(profileData.email)) {
+      setProfileMessage({ type: 'error', text: 'El correo electrónico no es válido' });
+      return;
+    }
+
+    try {
+      setProfileLoading(true);
+      const response = await api.patch('/auth/profile', profileData);
+      setProfileMessage({ type: 'success', text: response.data.message });
+      setIsEditing(false);
+      // Actualizar el usuario en el store
+      setUser({ ...user, full_name: profileData.full_name, email: profileData.email });
+    } catch (error) {
+      const errorMsg = error.response?.data?.detail || 'Error al actualizar el perfil';
+      setProfileMessage({ type: 'error', text: errorMsg });
+    } finally {
+      setProfileLoading(false);
+    }
   };
 
   const handleChangePassword = async (e) => {
@@ -117,12 +180,25 @@ const ProfilePage = () => {
                 <label className={`block text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-slate-700'}`}>
                   Nombre Completo
                 </label>
-                <div className={`w-full px-4 py-3 rounded-xl border ${inputBase} bg-opacity-50 cursor-not-allowed`}>
-                  {user?.full_name}
-                </div>
-                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-slate-400'}`}>
-                  Campo de solo lectura
-                </p>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="full_name"
+                    value={profileData.full_name}
+                    onChange={handleProfileChange}
+                    className={`w-full px-4 py-3 rounded-xl border transition-all ${inputBase}`}
+                    disabled={profileLoading}
+                  />
+                ) : (
+                  <div className={`w-full px-4 py-3 rounded-xl border ${inputBase} bg-opacity-50 cursor-not-allowed`}>
+                    {user?.full_name}
+                  </div>
+                )}
+                {!isEditing && (
+                  <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-slate-400'}`}>
+                    Campo editable
+                  </p>
+                )}
               </div>
 
               {/* Email */}
@@ -131,18 +207,64 @@ const ProfilePage = () => {
                   <Mail size={16} className={theme === 'dark' ? 'text-cyan-400' : 'text-cyan-600'} />
                   Email
                 </label>
-                <div className={`w-full px-4 py-3 rounded-xl border flex items-center gap-2 ${inputBase} bg-opacity-50 cursor-not-allowed`}>
-                  {user?.email}
-                  {user?.is_verified && (
-                    <span className="ml-auto">
-                      <CheckCircle size={16} className="text-emerald-500" />
-                    </span>
-                  )}
-                </div>
-                <p className={`text-xs mt-1 ${user?.is_verified ? 'text-emerald-500' : theme === 'dark' ? 'text-slate-500' : 'text-slate-400'}`}>
-                  {user?.is_verified ? '✓ Correo verificado' : 'Correo no verificado'}
-                </p>
+                {isEditing ? (
+                  <input
+                    type="email"
+                    name="email"
+                    value={profileData.email}
+                    onChange={handleProfileChange}
+                    className={`w-full px-4 py-3 rounded-xl border transition-all ${inputBase}`}
+                    disabled={profileLoading}
+                  />
+                ) : (
+                  <div className={`w-full px-4 py-3 rounded-xl border flex items-center gap-2 ${inputBase} bg-opacity-50 cursor-not-allowed`}>
+                    {user?.email}
+                    {user?.is_verified && (
+                      <span className="ml-auto">
+                        <CheckCircle size={16} className="text-emerald-500" />
+                      </span>
+                    )}
+                  </div>
+                )}
+                {!isEditing && (
+                  <p className={`text-xs mt-1 ${user?.is_verified ? 'text-emerald-500' : theme === 'dark' ? 'text-slate-500' : 'text-slate-400'}`}>
+                    {user?.is_verified ? '✓ Correo verificado' : 'Correo no verificado'}
+                  </p>
+                )}
               </div>
+
+              {/* Botones de edición */}
+              {!isEditing ? (
+                <button
+                  onClick={handleEditProfile}
+                  className={`rounded-lg px-4 py-2 font-semibold transition ${theme === 'dark' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+                >
+                  Editar Perfil
+                </button>
+              ) : (
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    onClick={handleSaveProfile}
+                    disabled={profileLoading}
+                    className={`rounded-lg px-4 py-2 font-semibold transition ${profileLoading ? 'bg-slate-400 text-slate-700 cursor-not-allowed' : 'bg-green-500 text-white hover:bg-green-600'}`}
+                  >
+                    {profileLoading ? 'Guardando...' : 'Guardar'}
+                  </button>
+                  <button
+                    onClick={handleCancelEdit}
+                    disabled={profileLoading}
+                    className={`rounded-lg border px-4 py-2 text-sm transition ${theme === 'dark' ? 'border-slate-600 text-slate-300 hover:bg-slate-800' : 'border-slate-300 text-slate-700 hover:bg-slate-100'}`}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              )}
+
+              {profileMessage.text && (
+                <div className={`mt-4 rounded-lg px-4 py-3 text-sm ${profileMessage.type === 'success' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-red-500/15 text-red-500'}`}>
+                  {profileMessage.text}
+                </div>
+              )}
 
               {/* Fecha de Registro */}
               <div>

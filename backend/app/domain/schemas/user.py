@@ -29,6 +29,11 @@ class UserUpdateRequest(BaseModel):
     is_superuser: Optional[bool] = None
     role_id: Optional[int] = None
 
+# Esquema para la actualización del perfil del usuario
+class UserProfileUpdateRequest(BaseModel):
+    full_name: Optional[str] = None
+    email: Optional[EmailStr] = None
+
 # Esquema para el token de respuesta
 class Token(BaseModel):
     access_token: str

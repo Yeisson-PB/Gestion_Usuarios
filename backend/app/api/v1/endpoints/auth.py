@@ -9,7 +9,7 @@ from app.db.session import get_db
 from app.services.auth_service import auth_service
 from app.services.email_service import email_service
 from app.repositories.user_repository import user_repo
-from app.domain.schemas.user import Token, UserCreate, UserResponse, TokenPayload, TokenRefreshRequest, ForgotPasswordRequest, ResetPasswordRequest, ChangePasswordRequest
+from app.domain.schemas.user import Token, UserCreate, UserResponse, TokenPayload, TokenRefreshRequest, ForgotPasswordRequest, ResetPasswordRequest, ChangePasswordRequest, UserProfileUpdateRequest
 from app.api.deps import get_current_user, allow_admin
 from app.domain.models.user import User
 from app.core.security import ALGORITHM, create_verification_token, create_reset_password_token, get_password_hash
@@ -266,6 +266,36 @@ async def change_password(
         )
     
     return {"message": "Contraseña cambiada exitosamente"}
+
+@router.patch("/profile")
+async def update_profile(
+    body: UserProfileUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+) -> Any:
+    """
+    Endpoint para actualizar el perfil del usuario autenticado.
+    """
+    if body.email is not None:
+        # Verificar que el email no esté en uso por otro usuario
+        existing_user = await user_repo.get_by_email(db, email=body.email)
+        if existing_user and existing_user.id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="El correo electrónico ya está en uso",
+            )
+        current_user.email = body.email
+        current_user.is_verified = False  # Requiere re-verificación
+
+    if body.full_name is not None:
+        current_user.full_name = body.full_name
+
+    current_user.updated_at = datetime.utcnow()
+    db.add(current_user)
+    await db.commit()
+    await db.refresh(current_user)
+
+    return {"message": "Perfil actualizado exitosamente"}
 
 @router.get("/test-error")
 async def test_error():
