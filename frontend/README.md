@@ -37,30 +37,53 @@ npm run lint   # Ejecuta ESLint
 
 ```text
 frontend/
-  public/
-  src/
-    api/
-      axios.jsx
-    components/
-      ThemeToggle.jsx
-    layouts/
-      MainLayout.jsx
-    pages/
-      AdminPage.jsx
-      DashboardPage.jsx
-      LoginPage.jsx
-      ProfilePage.jsx
-      RegisterPage.jsx
-      VerifyEmailPage.jsx
-    providers/
-      ThemeProvider.jsx
-    routes/
-      AppRoutes.jsx
-    store/
-      useAuthStore.jsx
-    App.jsx
-    main.jsx
-    index.css
+│
+├── public/                 # Archivos estáticos (favicon, imágenes, etc.)
+│
+├── src/
+│   │
+│   ├── api/                # Configuración de peticiones HTTP
+│   │   └── axios.js
+│   │
+│   ├── assets/             # Imágenes, íconos, fuentes
+│   │
+│   ├── components/         # Componentes reutilizables (botones, inputs, etc.)
+│   │   └── ThemeToggle.jsx
+│   │
+│   ├── layouts/            # Estructuras de página (wrappers)
+│   │   └── MainLayout.jsx
+│   │
+│   ├── pages/              # Vistas principales
+│   │   ├── Admin/
+│   │   │   └── AdminPage.jsx
+│   │   │
+│   │   ├── Dashboard/
+│   │   │   └── DashboardPage.jsx
+│   │   │
+│   │   ├── Auth/
+│   │   │   ├── LoginPage.jsx
+│   │   │   ├── RegisterPage.jsx
+│   │   │   └── VerifyEmailPage.jsx
+│   │   │
+│   │   ├── Profile/
+│   │   │   └── ProfilePage.jsx
+│   │
+│   ├── providers/          # Context providers (tema, auth, etc.)
+│   │   └── ThemeProvider.jsx
+│   │
+│   ├── routes/             # Definición de rutas
+│   │   └── AppRoutes.jsx
+│   │
+│   ├── store/              # Estado global (Zustand, Redux, etc.)
+│   │   └── useAuthStore.jsx
+│   │
+│   ├── hooks/              # Hooks personalizados (opcional pero recomendado)
+│   │
+│   ├── utils/              # Funciones auxiliares
+│   │
+│   ├── App.jsx             # Componente raíz
+│   ├── main.jsx            # Punto de entrada
+│   └── index.css           # Estilos globales
 ```
 
 ## Flujo de la aplicación
